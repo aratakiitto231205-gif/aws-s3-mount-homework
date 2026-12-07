@@ -1,0 +1,6 @@
+# Khong bao gio dua khoa AWS len repo
+credentials
+.aws/
+*.pem
+*.key
+.env
