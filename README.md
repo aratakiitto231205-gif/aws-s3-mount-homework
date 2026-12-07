@@ -29,7 +29,9 @@ Amazon S3 là **object storage**: dữ liệu được truy cập qua API HTTP c
 ## 2. Các bước thực hiện
 
 1. Vào AWS Academy → **Sandbox Environment** → **Start Lab**.
-2. Vào S3 → **Create bucket**, đặt tên `aws-folder-185281` (tên bucket S3 không cho dùng dấu `_`), giữ mặc định *Block all public access*.
+2. Vào S3 → **Create bucket**, đặt tên `aws-folder-185281`, giữ mặc định *Block all public access*. Tên bucket S3 không cho dùng dấu `_`, nên mình tạo tiếp **thư mục `aws_folder`** bên trong bucket (**Create folder**). Thư mục này chính là `aws_folder` của đề.
+
+   ![](images/01_tao_aws_folder.png)
 3. Cài WinFsp và rclone:
    ```powershell
    winget install WinFsp.WinFsp
@@ -37,25 +39,28 @@ Amazon S3 là **object storage**: dữ liệu được truy cập qua API HTTP c
    ```
 4. Lấy khóa tạm thời của lab (*Details → Show → AWS CLI*), lưu vào `%USERPROFILE%\.aws\credentials`. **File này không được đưa lên repo.**
 5. Tạo cấu hình rclone `%APPDATA%\rclone\rclone.conf`, xem file [`config/rclone.conf`](config/rclone.conf). File cấu hình không chứa khóa: rclone tự đọc khóa từ file credentials ở bước 4 (`env_auth = true`).
-6. Mount bucket thành thư mục `local_folder` (xem file [`mount.ps1`](mount.ps1)):
+6. Mount thư mục `aws_folder` trên S3 thành thư mục `local_folder` trên Desktop (xem file [`mount.ps1`](mount.ps1)):
    ```powershell
-   rclone mount aws:aws-folder-185281 "$env:USERPROFILE\Desktop\local_folder" --vfs-cache-mode writes
+   rclone mount aws:aws-folder-185281/aws_folder "$env:USERPROFILE\Desktop\local_folder" --vfs-cache-mode writes
    ```
-7. Copy [`abc.txt`](abc.txt) vào `local_folder`. Sau vài giây, file xuất hiện trong bucket trên S3.
+   Ảnh dưới là cửa sổ chạy [`mount_demo.ps1`](mount_demo.ps1): kiểm tra công cụ đã cài, cấu hình rclone (không chứa khóa), kết nối S3, rồi mount. Dòng `ERROR : symlinks not supported` chỉ là cảnh báo mặc định của rclone trên Windows, không ảnh hưởng gì.
+
+   ![](images/02_cai_dat_cau_hinh_mount.png)
+7. Copy [`abc.txt`](abc.txt) vào `local_folder`. Sau vài giây, file xuất hiện trong `aws_folder` trên S3.
 
 ## 3. Kết quả
 
 ### Before
 
-| local_folder (trống) | aws_folder = bucket `aws-folder-185281` (trống) |
+| local_folder (trống) | aws_folder trên S3 (trống) |
 |---|---|
-| ![](images/1_truoc_local_folder.png) | ![](images/2_truoc_s3_trong.png) |
+| ![](images/03_truoc_local_folder.png) | ![](images/04_truoc_s3_aws_folder_trong.png) |
 
 ### After
 
-| Copy `abc.txt` vào local_folder | `abc.txt` đã có trên S3 |
+| Copy `abc.txt` vào local_folder | `abc.txt` đã có trong aws_folder trên S3 |
 |---|---|
-| ![](images/3_sau_local_folder.png) | ![](images/4_sau_s3_co_abc.png) |
+| ![](images/05_sau_local_folder.png) | ![](images/06_sau_s3_aws_folder_co_abc.png) |
 
 ## 4. Nhận xét
 
